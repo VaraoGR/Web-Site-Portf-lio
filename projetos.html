@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="style.css"> <!-- Puxando o mesmo CSS -->
+    <link rel="stylesheet" href="style.css">
     <title>Meu Portfólio | Projetos</title>
 </head>
 <body>
@@ -15,7 +15,6 @@
                 <li class="nav-item"><a href="index.html">Início</a></li>
                 <li class="nav-item active"><a href="projetos.html">Projetos</a></li>
             </ul>
-            <a href="mailto:seuemail@exemplo.com" class="btn-default">Fale Comigo</a>
         </nav>
     </header>
 
@@ -25,26 +24,7 @@
             <h3 class="section-subtitle">Meus Trabalhos Recentes</h3>
 
             <div id="projects_grid">
-                
-                <!-- Projeto 1 (Clique abre outra página) -->
-                <!-- Altere o href para o link do site ou para uma nova página HTML -->
-                <a href="projeto-gestao.html" class="project-card-link">
-                    <div class="project-card">
-                        <div class="project-image-placeholder">Imagem do Projeto 1</div>
-                        <h3 class="project-title">Sistema de Gestão</h3>
-                        <span class="project-description">Clique para ver mais detalhes. Uma aplicação web completa para gerenciamento de tarefas e produtividade.</span>
-                    </div>
-                </a>
-
-                <!-- Projeto 2 (Clique abre outra página) -->
-                <a href="projeto-landing.html" class="project-card-link">
-                    <div class="project-card">
-                        <div class="project-image-placeholder">Imagem do Projeto 2</div>
-                        <h3 class="project-title">Landing Page Comercial</h3>
-                        <span class="project-description">Clique para ver mais detalhes. Página de alta conversão desenvolvida para uma agência de marketing.</span>
-                    </div>
-                </a>
-
+                <p style="color: var(--color-text-muted);">Carregando projetos do GitHub...</p>
             </div>
         </section>
     </main>
@@ -52,5 +32,50 @@
     <footer>
         <p>Desenvolvido com dedicação por <span>VaraoGR</span> &copy; 2026</p>
     </footer>
+
+    <script>
+        async function carregarProjetosDoGitHub() {
+            const username = 'VaraoGR';
+            const grid = document.getElementById('projects_grid');
+
+            try {
+                const resposta = await fetch(`https://api.github.com/users/${username}/repos?sort=updated`);
+                const repositorios = await resposta.json();
+
+                grid.innerHTML = '';
+
+                if (!Array.isArray(repositorios) || repositorios.length === 0) {
+                    grid.innerHTML = '<p style="color: var(--color-text-muted);">Nenhum repositório público encontrado no momento.</p>';
+                    return;
+                }
+
+                repositorios.forEach(repo => {
+                    const cardHTML = `
+                        <a href="${repo.html_url}" target="_blank" class="project-card-link">
+                            <div class="project-card">
+                                <div class="project-image-placeholder">
+                                    <i class="fa-brands fa-github" style="font-size: 40px; color: var(--color-primary);"></i>
+                                </div>
+                                <h3 class="project-title">${repo.name}</h3>
+                                <span class="project-description">
+                                    ${repo.description ? repo.description : 'Sem descrição no momento. Clique para ver o código no GitHub.'}
+                                </span>
+                                <div style="font-size: 0.85rem; color: var(--color-primary); margin-top: 10px;">
+                                    ⭐ ${repo.stargazers_count} &nbsp;|&nbsp; 💻 ${repo.language || 'Diversos'}
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    grid.innerHTML += cardHTML;
+                });
+
+            } catch (erro) {
+                console.error('Erro ao buscar projetos do GitHub:', erro);
+                grid.innerHTML = '<p style="color: red;">Não foi possível carregar os projetos no momento.</p>';
+            }
+        }
+
+        carregarProjetosDoGitHub();
+    </script>
 </body>
 </html>
